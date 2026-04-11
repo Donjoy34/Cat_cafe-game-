@@ -1,0 +1,8 @@
+trainable params: 2,252,800 || all params: 1,102,301,184 || trainable%: 0.2044
+{'eval_loss': '2.974', 'eval_runtime': '3.135', 'eval_samples_per_second': '0.957', 'eval_steps_per_second': '0.638', 'epoch': '1'}
+{'eval_loss': '2.88', 'eval_runtime': '3.116', 'eval_samples_per_second': '0.963', 'eval_steps_per_second': '0.642', 'epoch': '2'}
+{'loss': '3.262', 'grad_norm': '0.2418', 'learning_rate': '0.0001223', 'epoch': '2.667'}
+{'eval_loss': '2.822', 'eval_runtime': '3.123', 'eval_samples_per_second': '0.96', 'eval_steps_per_second': '0.64', 'epoch': '3'}
+{'eval_loss': '2.808', 'eval_runtime': '3.201', 'eval_samples_per_second': '0.937', 'eval_steps_per_second': '0.625', 'epoch': '4'}
+{'train_runtime': '197.2', 'train_samples_per_second': '0.467', 'train_steps_per_second': '0.041', 'train_loss': '3.206', 'epoch': '4'}
+Saved Liam adapter/tokenizer to: liam-charisma-model

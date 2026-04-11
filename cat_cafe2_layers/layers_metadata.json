@@ -1,0 +1,713 @@
+{
+  "psd_path": "C:\\Users\\donjo\\OneDrive\\Documents\\cat_cafe2.psd",
+  "canvas": {
+    "width": 1100,
+    "height": 731
+  },
+  "layers": [
+    {
+      "layer_name": "Background",
+      "png_path": "Background.png",
+      "canvas_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 731
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 731
+      },
+      "trim_canvas_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 731
+      }
+    },
+    {
+      "layer_name": "Hue/Saturation 1",
+      "png_path": "Group_1/Hue_Saturation_1.png",
+      "canvas_bbox": {
+        "x": -19,
+        "y": -346,
+        "width": 1119,
+        "height": 1367
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1119,
+        "height": 1367
+      },
+      "trim_canvas_bbox": {
+        "x": -19,
+        "y": -346,
+        "width": 1119,
+        "height": 1367
+      }
+    },
+    {
+      "layer_name": "Layer 3",
+      "png_path": "Group_1/Layer_3.png",
+      "canvas_bbox": {
+        "x": 0,
+        "y": 397,
+        "width": 1100,
+        "height": 334
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 334
+      },
+      "trim_canvas_bbox": {
+        "x": 0,
+        "y": 397,
+        "width": 1100,
+        "height": 334
+      }
+    },
+    {
+      "layer_name": "Layer 4",
+      "png_path": "Group_1/Layer_4.png",
+      "canvas_bbox": {
+        "x": 0,
+        "y": 488,
+        "width": 1100,
+        "height": 243
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 243
+      },
+      "trim_canvas_bbox": {
+        "x": 0,
+        "y": 488,
+        "width": 1100,
+        "height": 243
+      }
+    },
+    {
+      "layer_name": "Layer 9",
+      "png_path": "Group_1/Layer_9.png",
+      "canvas_bbox": {
+        "x": 0,
+        "y": 599,
+        "width": 1100,
+        "height": 132
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 132
+      },
+      "trim_canvas_bbox": {
+        "x": 0,
+        "y": 599,
+        "width": 1100,
+        "height": 132
+      }
+    },
+    {
+      "layer_name": "Layer 8",
+      "png_path": "Group_1/Layer_8.png",
+      "canvas_bbox": {
+        "x": 0,
+        "y": 581,
+        "width": 1100,
+        "height": 19
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 19
+      },
+      "trim_canvas_bbox": {
+        "x": 0,
+        "y": 581,
+        "width": 1100,
+        "height": 19
+      }
+    },
+    {
+      "layer_name": "coffee machine ",
+      "png_path": "Group_1/coffee_machine.png",
+      "canvas_bbox": {
+        "x": 558,
+        "y": 254,
+        "width": 290,
+        "height": 354
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 290,
+        "height": 354
+      },
+      "trim_canvas_bbox": {
+        "x": 558,
+        "y": 254,
+        "width": 290,
+        "height": 354
+      }
+    },
+    {
+      "layer_name": "milk_jug",
+      "png_path": "Group_1/milk_jug.png",
+      "canvas_bbox": {
+        "x": 525,
+        "y": 473,
+        "width": 69,
+        "height": 70
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 69,
+        "height": 70
+      },
+      "trim_canvas_bbox": {
+        "x": 525,
+        "y": 473,
+        "width": 69,
+        "height": 70
+      }
+    },
+    {
+      "layer_name": "straw",
+      "png_path": "Group_1/straw.png",
+      "canvas_bbox": {
+        "x": 751,
+        "y": 561,
+        "width": 112,
+        "height": 11
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 112,
+        "height": 11
+      },
+      "trim_canvas_bbox": {
+        "x": 751,
+        "y": 561,
+        "width": 112,
+        "height": 11
+      }
+    },
+    {
+      "layer_name": "coffe_making_glase_base",
+      "png_path": "Group_1/coffe_making_glase_base.png",
+      "canvas_bbox": {
+        "x": 866,
+        "y": 522,
+        "width": 71,
+        "height": 43
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 71,
+        "height": 43
+      },
+      "trim_canvas_bbox": {
+        "x": 866,
+        "y": 522,
+        "width": 71,
+        "height": 43
+      }
+    },
+    {
+      "layer_name": "Layer 15",
+      "png_path": "Group_1/don/Layer_15.png",
+      "canvas_bbox": {
+        "x": 41,
+        "y": 123,
+        "width": 320,
+        "height": 275
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 275
+      },
+      "trim_canvas_bbox": {
+        "x": 41,
+        "y": 123,
+        "width": 320,
+        "height": 275
+      }
+    },
+    {
+      "layer_name": "Layer 14",
+      "png_path": "Group_1/don/Layer_14.png",
+      "canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 276
+      },
+      "trim_canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      }
+    },
+    {
+      "layer_name": "Layer 13",
+      "png_path": "Group_1/don/Layer_13.png",
+      "canvas_bbox": {
+        "x": 41,
+        "y": 123,
+        "width": 320,
+        "height": 276
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 276
+      },
+      "trim_canvas_bbox": {
+        "x": 41,
+        "y": 123,
+        "width": 320,
+        "height": 276
+      }
+    },
+    {
+      "layer_name": "Layer 12",
+      "png_path": "Group_1/don/Layer_12.png",
+      "canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 276
+      },
+      "trim_canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      }
+    },
+    {
+      "layer_name": "Layer 11",
+      "png_path": "Group_1/don/Layer_11.png",
+      "canvas_bbox": {
+        "x": 40,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 276
+      },
+      "trim_canvas_bbox": {
+        "x": 40,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      }
+    },
+    {
+      "layer_name": "Layer 10",
+      "png_path": "Group_1/don/Layer_10.png",
+      "canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 276
+      },
+      "trim_canvas_bbox": {
+        "x": 41,
+        "y": 122,
+        "width": 320,
+        "height": 276
+      }
+    },
+    {
+      "layer_name": "GLASS_WITH_ICE_CHOCOLOATE_STRAW",
+      "png_path": "Group_1/glass/GLASS_WITH_ICE_CHOCOLOATE_STRAW.png",
+      "canvas_bbox": {
+        "x": 875,
+        "y": 404,
+        "width": 57,
+        "height": 141
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 57,
+        "height": 141
+      },
+      "trim_canvas_bbox": {
+        "x": 875,
+        "y": 404,
+        "width": 57,
+        "height": 141
+      }
+    },
+    {
+      "layer_name": "GLASS_WITH_ICE_CHOCOLOATE",
+      "png_path": "Group_1/glass/GLASS_WITH_ICE_CHOCOLOATE.png",
+      "canvas_bbox": {
+        "x": 876,
+        "y": 436,
+        "width": 49,
+        "height": 109
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 49,
+        "height": 109
+      },
+      "trim_canvas_bbox": {
+        "x": 876,
+        "y": 436,
+        "width": 49,
+        "height": 109
+      }
+    },
+    {
+      "layer_name": "GLASS_WITH_ICE_MILK",
+      "png_path": "Group_1/glass/GLASS_WITH_ICE_MILK.png",
+      "canvas_bbox": {
+        "x": 875,
+        "y": 435,
+        "width": 49,
+        "height": 108
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 49,
+        "height": 108
+      },
+      "trim_canvas_bbox": {
+        "x": 875,
+        "y": 435,
+        "width": 49,
+        "height": 108
+      }
+    },
+    {
+      "layer_name": "GLASS_WITH_ICE",
+      "png_path": "Group_1/glass/GLASS_WITH_ICE.png",
+      "canvas_bbox": {
+        "x": 875,
+        "y": 437,
+        "width": 49,
+        "height": 108
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 49,
+        "height": 108
+      },
+      "trim_canvas_bbox": {
+        "x": 875,
+        "y": 437,
+        "width": 49,
+        "height": 108
+      }
+    },
+    {
+      "layer_name": "EMPTY_GLASS",
+      "png_path": "Group_1/glass/EMPTY_GLASS.png",
+      "canvas_bbox": {
+        "x": 878,
+        "y": 436,
+        "width": 48,
+        "height": 108
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 48,
+        "height": 108
+      },
+      "trim_canvas_bbox": {
+        "x": 878,
+        "y": 436,
+        "width": 48,
+        "height": 108
+      }
+    },
+    {
+      "layer_name": "milk_bottle",
+      "png_path": "Group_1/milk_bottle.png",
+      "canvas_bbox": {
+        "x": 950,
+        "y": 367,
+        "width": 66,
+        "height": 155
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 66,
+        "height": 155
+      },
+      "trim_canvas_bbox": {
+        "x": 950,
+        "y": 367,
+        "width": 66,
+        "height": 155
+      }
+    },
+    {
+      "layer_name": "carol",
+      "png_path": "Group_1/carol.png",
+      "canvas_bbox": {
+        "x": 238,
+        "y": 76,
+        "width": 309,
+        "height": 663
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 309,
+        "height": 663
+      },
+      "trim_canvas_bbox": {
+        "x": 238,
+        "y": 76,
+        "width": 309,
+        "height": 663
+      }
+    },
+    {
+      "layer_name": "steam_button",
+      "png_path": "Group_1/steam_button.png",
+      "canvas_bbox": {
+        "x": 825,
+        "y": 268,
+        "width": 21,
+        "height": 43
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 21,
+        "height": 43
+      },
+      "trim_canvas_bbox": {
+        "x": 825,
+        "y": 268,
+        "width": 21,
+        "height": 43
+      }
+    },
+    {
+      "layer_name": "coffee_button",
+      "png_path": "Group_1/coffee_button.png",
+      "canvas_bbox": {
+        "x": 762,
+        "y": 318,
+        "width": 18,
+        "height": 18
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 18,
+        "height": 18
+      },
+      "trim_canvas_bbox": {
+        "x": 762,
+        "y": 318,
+        "width": 18,
+        "height": 18
+      }
+    },
+    {
+      "layer_name": "ice_button",
+      "png_path": "Group_1/ice_button.png",
+      "canvas_bbox": {
+        "x": 738,
+        "y": 318,
+        "width": 18,
+        "height": 18
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 18,
+        "height": 18
+      },
+      "trim_canvas_bbox": {
+        "x": 738,
+        "y": 318,
+        "width": 18,
+        "height": 18
+      }
+    },
+    {
+      "layer_name": "ice_dispenser_base",
+      "png_path": "Group_1/ice_dispenser_base.png",
+      "canvas_bbox": {
+        "x": 731,
+        "y": 492,
+        "width": 44,
+        "height": 15
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 44,
+        "height": 15
+      },
+      "trim_canvas_bbox": {
+        "x": 731,
+        "y": 492,
+        "width": 44,
+        "height": 15
+      }
+    },
+    {
+      "layer_name": "coffee_dispenser_base",
+      "png_path": "Group_1/coffee_dispenser_base.png",
+      "canvas_bbox": {
+        "x": 649,
+        "y": 491,
+        "width": 49,
+        "height": 14
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 49,
+        "height": 14
+      },
+      "trim_canvas_bbox": {
+        "x": 649,
+        "y": 491,
+        "width": 49,
+        "height": 14
+      }
+    },
+    {
+      "layer_name": "steam_base",
+      "png_path": "Group_1/steam_base.png",
+      "canvas_bbox": {
+        "x": 825,
+        "y": 494,
+        "width": 46,
+        "height": 13
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 46,
+        "height": 13
+      },
+      "trim_canvas_bbox": {
+        "x": 825,
+        "y": 494,
+        "width": 46,
+        "height": 13
+      }
+    },
+    {
+      "layer_name": "Layer 18",
+      "png_path": "cat/Layer_18.png",
+      "canvas_bbox": {
+        "x": -5,
+        "y": 416,
+        "width": 263,
+        "height": 145
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 263,
+        "height": 145
+      },
+      "trim_canvas_bbox": {
+        "x": -5,
+        "y": 416,
+        "width": 263,
+        "height": 145
+      }
+    },
+    {
+      "layer_name": "Layer 17",
+      "png_path": "cat/Layer_17.png",
+      "canvas_bbox": {
+        "x": -4,
+        "y": 417,
+        "width": 252,
+        "height": 145
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 252,
+        "height": 145
+      },
+      "trim_canvas_bbox": {
+        "x": -4,
+        "y": 417,
+        "width": 252,
+        "height": 145
+      }
+    },
+    {
+      "layer_name": "Layer 16",
+      "png_path": "cat/Layer_16.png",
+      "canvas_bbox": {
+        "x": -4,
+        "y": 416,
+        "width": 252,
+        "height": 145
+      },
+      "trim_local_bbox": {
+        "x": 0,
+        "y": 0,
+        "width": 252,
+        "height": 145
+      },
+      "trim_canvas_bbox": {
+        "x": -4,
+        "y": 416,
+        "width": 252,
+        "height": 145
+      }
+    }
+  ]
+}
