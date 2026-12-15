@@ -7,17 +7,13 @@ import threading
 from queue import Empty, Queue
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import pygame
 
-try:
-    import google.generativeai as genai
-except Exception:
-    genai = None
-
-_GEMINI_MODEL = None
+# Local server running the fine-tuned customer model (llm_server_transformers.py).
+CHAT_API_URL = os.getenv("CHAT_API_URL", "http://127.0.0.1:8000/chat")
 
 # Tune these to reposition Don's speech bubble.
 DON_BUBBLE_X_OFFSET = 20
@@ -108,6 +104,16 @@ def draw_panel(
     pygame.draw.rect(screen, INK, rect, width=2, border_radius=radius)
 
 
+def wrap_text(text: str, font: pygame.font.Font, max_width: int) -> list[str]:
+    lines: list[str] = []
+    for word in text.split():
+        if lines and font.size(lines[-1] + " " + word)[0] <= max_width:
+            lines[-1] += " " + word
+        else:
+            lines.append(word)
+    return lines or [""]
+
+
 def draw_text_box(
     screen: pygame.Surface,
     text: str,
@@ -115,12 +121,15 @@ def draw_text_box(
     font: pygame.font.Font,
     bg: tuple[int, int, int] = CREAM,
     fg: tuple[int, int, int] = INK,
+    max_width: int = 10_000,
 ) -> pygame.Rect:
-    surf = font.render(text, True, fg)
+    surfs = [font.render(line, True, fg) for line in wrap_text(text, font, max_width)]
     pad_x, pad_y = 14, 8
-    box = pygame.Rect(pos[0], pos[1], surf.get_width() + pad_x * 2, surf.get_height() + pad_y * 2)
+    line_h = font.get_linesize()
+    box = pygame.Rect(pos[0], pos[1], max(s.get_width() for s in surfs) + pad_x * 2, line_h * len(surfs) + pad_y * 2)
     draw_panel(screen, box, bg, radius=10)
-    screen.blit(surf, (box.x + pad_x, box.y + pad_y))
+    for i, surf in enumerate(surfs):
+        screen.blit(surf, (box.x + pad_x, box.y + pad_y + i * line_h))
     return box
 
 
@@ -132,8 +141,12 @@ def draw_speech_bubble(
     bg: tuple[int, int, int],
     x_offset: int = 8,
     y_offset: int = -52,
+    max_width: int = 360,
 ) -> None:
-    box = draw_text_box(screen, text, (anchor_rect.x + x_offset, max(16, anchor_rect.y + y_offset)), font, bg)
+    # Grow upward for wrapped text so the tail stays at the same spot.
+    lines = len(wrap_text(text, font, max_width))
+    y = max(16, anchor_rect.y + y_offset - (lines - 1) * font.get_linesize())
+    box = draw_text_box(screen, text, (anchor_rect.x + x_offset, y), font, bg, max_width=max_width)
     tail = [(box.left + 36, box.bottom - 2), (box.left + 52, box.bottom - 2), (box.left + 42, box.bottom + 12)]
     pygame.draw.polygon(screen, bg, tail)
     pygame.draw.lines(screen, INK, False, tail[1:] + [tail[0]], 2)
@@ -161,44 +174,18 @@ def draw_progress_bar(screen: pygame.Surface, rect: pygame.Rect, fraction: float
     pygame.draw.rect(screen, INK, rect, width=2, border_radius=5)
 
 
-def request_chat_reply(message: str, api_url: str, out_queue: Queue[str]) -> None:
-    global _GEMINI_MODEL
-    gemini_api_key = os.getenv("GEMINI_API_KEY", "")
-    gemini_model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-
-    # Prefer Gemini when key and package are available.
-    if genai is not None and gemini_api_key:
-        try:
-            if _GEMINI_MODEL is None:
-                genai.configure(api_key=gemini_api_key)
-                _GEMINI_MODEL = genai.GenerativeModel(gemini_model_name)
-
-            style = random.choice(["funny", "romantic", "filmy", "cheesy"])
-            prompt = (
-                "You are Liam, a charming cafe customer chatting with Carol the barista. "
-                "Be flirty, witty, respectful, and keep replies short (1-3 sentences). "
-                f"Style hint: {style}.\n"
-                f"Carol: {message}\n"
-                "Liam:"
-            )
-            response = _GEMINI_MODEL.generate_content(prompt)
-            text = getattr(response, "text", "") or ""
-            out_queue.put(text.strip() or "You just made this cafe brighter, Carol.")
-            return
-        except Exception:
-            # Fall back to local chat server if Gemini call fails.
-            pass
-
-    payload = json.dumps({"msg": message}).encode("utf-8")
-    req = Request(api_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+def request_chat_reply(message: str, history: list[list[str]], out_queue: Queue[str]) -> None:
+    payload = json.dumps({"msg": message, "history": history}).encode("utf-8")
+    req = Request(CHAT_API_URL, data=payload, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            out_queue.put(data.get("reply", "..."))
+        with urlopen(req, timeout=120) as resp:
+            out_queue.put(json.loads(resp.read().decode("utf-8")).get("reply", "..."))
+    except HTTPError as exc:
+        out_queue.put(f"(Chat server error {exc.code})")
     except URLError:
-        out_queue.put("Server offline. Start local LLM API on :8000.")
+        out_queue.put("(Chat offline - run: python llm_server_transformers.py)")
     except Exception as exc:
-        out_queue.put(f"Chat error: {exc}")
+        out_queue.put(f"(Chat error: {exc})")
 
 
 def main() -> None:
@@ -494,6 +481,54 @@ def main() -> None:
     don_frame_timer = 0.0
     don_rect = don_frames[0][1] if don_frames else pygame.Rect(0, 0, 1, 1)
 
+    # Chat with the customer (replies come from the fine-tuned local model).
+    chat_open = False
+    chat_input = ""
+    chat_history: list[list[str]] = []
+    chat_queue: Queue[str] = Queue()
+    chat_waiting = False
+    chat_reply_timer = 0.0
+    chat_button = pygame.Rect(16, canvas_h - 52, 190, 36)
+
+    def send_chat() -> None:
+        nonlocal chat_input, chat_waiting, don_text, chat_reply_timer
+        msg = chat_input.strip()
+        if not msg or chat_waiting:
+            return
+        threading.Thread(target=request_chat_reply, args=(msg, list(chat_history), chat_queue), daemon=True).start()
+        chat_history.append(["user", msg])
+        chat_input = ""
+        chat_waiting = True
+        if phase == "game":
+            don_text, chat_reply_timer = "...", 0.0
+
+    def draw_chat() -> None:
+        panel = pygame.Rect(16, canvas_h - 300, 430, 240)
+        draw_panel(screen, panel)
+        screen.blit(head_font.render("Chat with Don", True, INK), (panel.x + 14, panel.y + 8))
+        lines: list[tuple[str, tuple[int, int, int]]] = []
+        for role, text in chat_history:
+            who, color = ("You", ACCENT) if role == "user" else ("Don", INK)
+            for line in wrap_text(f"{who}: {text}", body_font, panel.width - 28):
+                lines.append((line, color))
+        if chat_waiting:
+            lines.append(("Don is typing...", MUTED))
+        line_h = body_font.get_linesize()
+        visible = lines[-((panel.height - 100) // line_h):]
+        for i, (line, color) in enumerate(visible):
+            screen.blit(body_font.render(line, True, color), (panel.x + 14, panel.y + 42 + i * line_h))
+        box = pygame.Rect(panel.x + 12, panel.bottom - 60, panel.width - 24, 30)
+        pygame.draw.rect(screen, (255, 255, 255), box, border_radius=6)
+        pygame.draw.rect(screen, ACCENT, box, width=2, border_radius=6)
+        cursor = "|" if pygame.time.get_ticks() // 500 % 2 else ""
+        typed = body_font.render(chat_input + cursor, True, INK) if chat_input or cursor else None
+        if not chat_input:
+            screen.blit(body_font.render("Say something to Don...", True, MUTED), (box.x + 8, box.y + 4))
+        elif typed:
+            # Keep the end of long input visible.
+            screen.blit(typed, (box.x + 8, box.y + 4), area=pygame.Rect(max(0, typed.get_width() - box.width + 16), 0, box.width - 16, box.height))
+        screen.blit(tiny_font.render("Enter  send   ·   Esc  close", True, MUTED), (panel.x + 14, panel.bottom - 26))
+
     def load_sound(path: Path, volume: float = 1.0) -> pygame.mixer.Sound | None:
         if not path.exists():
             return None
@@ -589,7 +624,32 @@ def main() -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            elif event.type == pygame.KEYDOWN:
+                continue
+
+            if chat_open and not show_help:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        chat_open = False
+                    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                        send_chat()
+                    elif event.key == pygame.K_BACKSPACE:
+                        chat_input = chat_input[:-1]
+                    continue
+                if event.type == pygame.TEXTINPUT:
+                    chat_input = (chat_input + event.text)[:200]
+                    continue
+            elif (
+                not show_help
+                and don_visible
+                and (
+                    (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_t))
+                    or (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and chat_button.collidepoint(event.pos))
+                )
+            ):
+                chat_open = True
+                continue
+
+            if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key == pygame.K_h:
@@ -675,6 +735,21 @@ def main() -> None:
                 phase, phase_timer = "bell", 0.0
                 if bell_sound:
                     bell_sound.play()
+
+        try:
+            reply = chat_queue.get_nowait()
+            chat_history.append(["assistant", reply])
+            chat_waiting = False
+            if don_visible and phase in ("game", "order"):
+                don_text, chat_reply_timer = reply, 6.0
+        except Empty:
+            pass
+        if chat_reply_timer > 0:
+            chat_reply_timer -= dt
+            if chat_reply_timer <= 0 and phase == "game":
+                don_text = ""
+        if not don_visible:
+            chat_open = False
 
         # Don only moves his mouth while talking; otherwise he rests on frame 0.
         don_speaking = don_visible and bool(don_text)
@@ -782,6 +857,13 @@ def main() -> None:
 
         draw_text_box(screen, status_text, (16, 14), body_font, fg=status_color)
         draw_order_card()
+        if chat_open:
+            draw_chat()
+        elif don_visible:
+            hovered = chat_button.collidepoint(mouse_pos)
+            draw_panel(screen, chat_button, ACCENT if hovered else CREAM, radius=10)
+            label = body_font.render("Chat with Don  (T)", True, CREAM if hovered else INK)
+            screen.blit(label, label.get_rect(center=chat_button.center))
         hint = tiny_font.render("H  Menu & instructions   ·   Esc  Quit", True, CREAM)
         screen.blit(hint, hint.get_rect(bottomright=(canvas_w - 12, canvas_h - 8)))
 
