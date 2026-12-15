@@ -1,5 +1,7 @@
 from __future__ import annotations
+import asyncio
 import os
+import sys
 import json
 import random
 import re
@@ -12,8 +14,12 @@ from urllib.request import Request, urlopen
 
 import pygame
 
-# Local server running the fine-tuned customer model (llm_server_transformers.py).
-CHAT_API_URL = os.getenv("CHAT_API_URL", "http://127.0.0.1:8000/chat")
+# Running in the browser (pygbag / WebAssembly)?
+IS_WEB = sys.platform == "emscripten"
+# Chat backend: the fine-tuned model served by llm_server_transformers.py.
+# Web build talks to the hosted Hugging Face Space; desktop uses the local server unless overridden.
+WEB_CHAT_API_URL = "https://YOUR-HF-USERNAME-don-chat.hf.space/chat"
+CHAT_API_URL = os.getenv("CHAT_API_URL", WEB_CHAT_API_URL if IS_WEB else "http://127.0.0.1:8000/chat")
 
 # Tune these to reposition Don's speech bubble.
 DON_BUBBLE_X_OFFSET = 20
@@ -188,14 +194,46 @@ def request_chat_reply(message: str, history: list[list[str]], out_queue: Queue[
         out_queue.put(f"(Chat error: {exc})")
 
 
-def main() -> None:
+# Browsers have no threads or urllib: use JS fetch, which drops the reply into window.donReply.
+_JS_CHAT = """
+window.donReply = "";
+window.donChat = function (url, body) {
+  fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: body})
+    .then(r => r.json())
+    .then(d => { window.donReply = d.reply || "(Chat error)"; })
+    .catch(e => { window.donReply = "(Chat offline - the server may be waking up, try again in a minute)"; });
+};// Free Spaces sleep when idle: ping on load so the model is warm by the time Don arrives.
+window.donWake = function (url) { fetch(url.replace(/\/chat$/, "/")).catch(() => {}); };
+"""
+
+
+def start_chat_request(message: str, history: list[list[str]], out_queue: Queue[str]) -> None:
+    if IS_WEB:
+        import platform  # pygbag's JS bridge
+
+        platform.window.donChat(CHAT_API_URL, json.dumps({"msg": message, "history": history}))
+    else:
+        threading.Thread(target=request_chat_reply, args=(message, history, out_queue), daemon=True).start()
+
+
+def poll_web_chat(out_queue: Queue[str]) -> None:
+    if IS_WEB:
+        import platform
+
+        reply = platform.window.donReply
+        if reply:
+            platform.window.donReply = ""
+            out_queue.put(str(reply))
+
+
+async def main() -> None:
     root = Path(__file__).resolve().parent
     layer_root = root / "cat_cafe2_layers"
     metadata_path = layer_root / "layers_metadata.json"
     donor_root = root / "Group 1_5"
-    bell_path = root / "Shop Door Bell.mp3"
-    cat_purr_path = root / "Cats purring sound.mp3"
-    cat_meow_path = root / "cat_meow.mp3"
+    bell_path = root / "Shop Door Bell.ogg"
+    cat_purr_path = root / "Cats purring sound.ogg"
+    cat_meow_path = root / "cat_meow.ogg"
 
     if not metadata_path.exists():
         raise FileNotFoundError(f"Missing metadata: {metadata_path}")
@@ -204,6 +242,11 @@ def main() -> None:
     canvas_w = int(payload["canvas"]["width"])
     canvas_h = int(payload["canvas"]["height"])
 
+    if IS_WEB:
+        import platform
+
+        platform.window.eval(_JS_CHAT)
+        platform.window.donWake(CHAT_API_URL)
     pygame.init()
     pygame.display.set_caption("Cat Cafe")
     pygame.mixer.init()
@@ -483,6 +526,7 @@ def main() -> None:
 
     # Chat with the customer (replies come from the fine-tuned local model).
     chat_open = False
+    skip_text_input = False
     chat_input = ""
     chat_history: list[list[str]] = []
     chat_queue: Queue[str] = Queue()
@@ -495,7 +539,7 @@ def main() -> None:
         msg = chat_input.strip()
         if not msg or chat_waiting:
             return
-        threading.Thread(target=request_chat_reply, args=(msg, list(chat_history), chat_queue), daemon=True).start()
+        start_chat_request(msg, list(chat_history), chat_queue)
         chat_history.append(["user", msg])
         chat_input = ""
         chat_waiting = True
@@ -543,10 +587,12 @@ def main() -> None:
     cat_purr_playing = False
 
     try:
+        # Browsers have no Segoe UI; pygame's fallback font is wider, so size it down a bit.
+        k = 1.0 if pygame.font.match_font("segoeui") else 0.85
         title_font = pygame.font.SysFont("georgia", 40, bold=True)
-        head_font = pygame.font.SysFont("segoeui", 22, bold=True)
-        body_font = pygame.font.SysFont("segoeui", 16)
-        tiny_font = pygame.font.SysFont("segoeui", 14)
+        head_font = pygame.font.SysFont("segoeui", int(22 * k), bold=True)
+        body_font = pygame.font.SysFont("segoeui", int(16 * k))
+        tiny_font = pygame.font.SysFont("segoeui", int(14 * k))
     except Exception:
         title_font, head_font, body_font, tiny_font = font, font, small_font, small_font
 
@@ -618,7 +664,9 @@ def main() -> None:
 
     running = True
     while running:
+        await asyncio.sleep(0)  # yield to the browser each frame (required by pygbag)
         dt = clock.tick(60) / 1000.0
+        poll_web_chat(chat_queue)
         game_active = phase == "game"
 
         for event in pygame.event.get():
@@ -636,6 +684,9 @@ def main() -> None:
                         chat_input = chat_input[:-1]
                     continue
                 if event.type == pygame.TEXTINPUT:
+                    if skip_text_input:  # the "t" that opened the chat
+                        skip_text_input = False
+                        continue
                     chat_input = (chat_input + event.text)[:200]
                     continue
             elif (
@@ -647,6 +698,7 @@ def main() -> None:
                 )
             ):
                 chat_open = True
+                skip_text_input = event.type == pygame.KEYDOWN and event.key == pygame.K_t
                 continue
 
             if event.type == pygame.KEYDOWN:
@@ -878,4 +930,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
